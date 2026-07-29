@@ -27,7 +27,7 @@ function LinearAlgebra.mul!(buf::AbstractVector{Float64},
                             alo::Adjoint{Float64, ΛOperator{M,C}}, 
                             v::AbstractVector{Float64}) where{M,C}
   lo = alo.parent
-  ldiv!(lo.x_buf, lo.M_solve, lo.x_buf)
+  ldiv!(lo.x_buf, lo.M_solve, v)
   mul!(buf, lo.C_apply', lo.x_buf)
 end
 
@@ -40,6 +40,16 @@ function LinearAlgebra.mul!(buf, alo::Adjoint{Float64, ΛOperator{M,C}}, v) wher
   lo   = alo.parent
   buf .= lo.C_apply'*(lo.M_solve\v)
   buf
+end
+
+function Base.:*(lo::ΛOperator{M,C}, v) where{M,C}
+  out = Matrix{Float64}(undef, size(lo, 1), size(v, 2))
+  mul!(out, lo, v)
+end
+
+function Base.:*(alo::Adjoint{Float64, ΛOperator{M,C}}, v) where{M,C}
+  out = Matrix{Float64}(undef, size(lo, 2), size(v, 2))
+  mul!(out, alo, v)
 end
 
 # U*V', represented implicitly.

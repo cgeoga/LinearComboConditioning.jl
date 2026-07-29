@@ -69,7 +69,11 @@ end
 # geometry points that prediction_domain_mesh provides or something.
 function general_Q(M_apply, M_solve, C_apply, maxrank::Int, rtol::Float64)
   op = ΛOperator(M_solve, C_apply)
-  Q  = pqr(op; atol=1e-14, rtol=rtol, rank=maxrank)[1]
+  Q  = if iszero(rtol)
+    pqr(op; atol=0.0, rtol=0.0, rank=maxrank, sketchfact_adap=false)[1]
+  else
+    pqr(op; atol=1e-14, rtol=rtol, rank=maxrank)[1]
+  end
   (Q, M_apply*Q)
 end
 
